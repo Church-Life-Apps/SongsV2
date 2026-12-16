@@ -43,7 +43,7 @@ export const FeedbackForm = () => {
   return (
     <View>
       <Text className="text-sm text-muted-light dark:text-muted-dark mb-4">
-        Request a feature or report a lyric correction. We read every message.
+        Use the following form to provide feedback, such as new feature requests or song lyric corrections
       </Text>
       <Controller
         name="from"
@@ -64,12 +64,11 @@ export const FeedbackForm = () => {
       <Controller
         name="title"
         control={control}
-        rules={{ required: "Please add a subject" }}
+        rules={{ required: "Please add a title" }}
         disabled={isSubmitting}
         render={({ field: { onChange, onBlur, value } }) => (
           <TextInputGroup
-            label="Subject"
-            placeholder="e.g. Typo in SHL #12, verse 2"
+            label="Title"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
