@@ -1,33 +1,27 @@
 import React from "react";
-import { useWindowDimensions, FlatList } from "react-native";
+import { FlatList, View } from "react-native";
 import { Songbook } from "../models/SongsApiModels";
 import { BookItem } from "./BookItem";
+import { CONTAINER } from "./Screen";
 
-const SongbookList = ({ songbooks, onPress }: { songbooks: Songbook[]; onPress: (item: Songbook) => void }) => {
-  const { width: windowWidth } = useWindowDimensions();
-  const images = {
-    SHL: require("../assets/images/book_covers/SHL.jpg"),
-    SFOG: require("../assets/images/book_covers/SFOG.png"),
-    GENERIC: require("../assets/images/book_covers/generic.jpg"),
-    // Add more book cover images here
-  };
-
-  type ImageKeys = keyof typeof images; // "SHL" | "SFOG" | "GENERIC"
-  const bookWidth =
-    windowWidth > 700
-      ? Math.min(windowWidth / 3 - 25, 325)
-      : windowWidth > 400
-      ? Math.floor(windowWidth / 2) - 30
-      : Math.min(windowWidth - 40, 380);
-
+const SongbookList = ({
+  songbooks,
+  onPress,
+  header,
+}: {
+  songbooks: Songbook[];
+  onPress: (item: Songbook) => void;
+  header?: React.ReactElement;
+}) => {
   return (
     <FlatList
-      className="w-full pt-5"
-      contentContainerClassName="w-full max-w-5xl self-center"
-      data={songbooks.map((book) => ({
-        data: book,
-      }))}
-      renderItem={({ item }) => <BookItem songbook={item.data} onPress={() => onPress(item.data)}></BookItem>}
+      className="w-full animate-fade-in"
+      contentContainerClassName={CONTAINER.list + " pt-6 pb-10"}
+      data={songbooks}
+      keyExtractor={(book) => book.id}
+      ListHeaderComponent={header}
+      ItemSeparatorComponent={() => <View className="h-3" />}
+      renderItem={({ item }) => <BookItem songbook={item} onPress={() => onPress(item)} />}
     />
   );
 };

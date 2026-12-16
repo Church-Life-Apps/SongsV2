@@ -2,7 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
 body {
   overflow-y: auto;
-  background-color: #27272a;
+  background-color: #fafaf9; /* stone-50, matches background-light */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.dark body {
+  background-color: #1c1917; /* stone-900, matches background-dark */
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

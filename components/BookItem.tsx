@@ -1,6 +1,8 @@
 import React from "react";
-import { Text, Image, TouchableOpacity } from "react-native";
+import { Text, Image, Pressable, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { Songbook } from "../models/SongsApiModels";
+import { useThemeColors } from "../hooks/useThemeColors";
 
 const images = {
   SHL: require("../assets/images/book_covers/SHL.jpg"),
@@ -11,23 +13,31 @@ const images = {
 
 type ImageKeys = keyof typeof images; // "SHL" | "SFOG" | "GENERIC"
 
-const itemBackgroundClasses =
-  "bg-background-light dark:bg-background-dark hover:bg-gray-200 active:bg-gray-300 hover:dark:bg-neutral-900 active:dark:bg-neutral-950 ";
-
-export const BookItem = ({ songbook, onPress }: { songbook: Songbook; onPress: any }) => (
-  <TouchableOpacity
-    className={"flex-row items-center py-1 px-4 my-1 border-slate-700 dark:border-neutral-600 " + itemBackgroundClasses}
-    onPress={onPress}
-  >
-    <Image
-      source={images[songbook.id.toUpperCase() as ImageKeys] ?? images["GENERIC"]}
-      alt="Songbook Cover"
-      style={{ width: 64, height: 64 }}
-      className="rounded object-contain me-4"
-      resizeMode="cover"
-    />
-    <Text className="text-lg text-typography-light dark:text-typography-dark hover:text-gray-950 max-w-full">
-      {songbook.fullName}
-    </Text>
-  </TouchableOpacity>
-);
+export const BookItem = ({ songbook, onPress }: { songbook: Songbook; onPress: () => void }) => {
+  const { muted } = useThemeColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={songbook.fullName}
+      className="flex-row items-center gap-4 p-3 rounded-xl border bg-surface-light dark:bg-surface-dark border-line-light dark:border-line-dark transition-colors duration-150 hover:border-stone-300 hover:bg-stone-50 active:bg-stone-100 dark:hover:border-stone-600 dark:hover:bg-stone-700/60 dark:active:bg-stone-700"
+    >
+      <Image
+        source={images[songbook.id.toUpperCase() as ImageKeys] ?? images["GENERIC"]}
+        alt="Songbook cover"
+        style={{ width: 56, height: 56 }}
+        className="rounded-lg"
+        resizeMode="cover"
+      />
+      <View className="flex-1">
+        <Text
+          numberOfLines={2}
+          className="text-base sm:text-lg font-medium text-typography-light dark:text-typography-dark"
+        >
+          {songbook.fullName}
+        </Text>
+      </View>
+      <Feather name="chevron-right" size={20} color={muted} />
+    </Pressable>
+  );
+};

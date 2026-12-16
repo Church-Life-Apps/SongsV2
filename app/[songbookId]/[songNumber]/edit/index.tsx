@@ -1,10 +1,12 @@
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import React, { useState, useEffect } from "react";
+import { ScrollView } from "react-native";
 import { PendingSong, SongWithLyrics } from "../../../../models/SongsApiModels";
 import { createSong, fetchSongDetails, fetchSongbookMetadata } from "../../../../services/SongsApi";
 import { CreateSongForm } from "../../../../components/forms/CreateSongForm";
 import { songWithLyricsToSongFormInput } from "../../../../utils/SongFormUtils";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Screen, { CONTAINER } from "../../../../components/Screen";
+import LoadingSpinner from "../../../../components/LoadingSpinner";
 
 export default function Page() {
   const { songbookId, songNumber: songNumberStr }: { songbookId: string; songNumber: string } = useLocalSearchParams();
@@ -13,34 +15,33 @@ export default function Page() {
   const navigation = useNavigation();
 
   useEffect(() => {
-    const fetchSong = async () => {
-      const newSong = await fetchSongDetails(songbookId, songNumber);
-      setSong(newSong);
-    };
-    fetchSong();
-    fetchSongbookMetadata(songbookId).then((meta) =>
-      navigation.setOptions({ title: `EDITING ${meta.fullName} #${songNumber}` })
-    );
+    fetchSongDetails(songbookId, songNumber)
+      .then(setSong)
+      .catch(() => {});
+    fetchSongbookMetadata(songbookId)
+      .then((meta) => navigation.setOptions({ title: `Editing ${meta.fullName} #${songNumber}` }))
+      .catch(() => {});
   }, [songbookId, songNumber]);
 
   const onSubmit = (data: PendingSong) => {
     data.id = song!.id;
-    data.lyrics = data.lyrics.map((lyric) => {
-      return { ...lyric, songId: song!.id };
-    });
-    createSong(data).then((json) => {
-      if (json.status === 200) alert("Song updated");
-      else alert("Error while saving song");
-    });
+    data.lyrics = data.lyrics.map((lyric) => ({ ...lyric, songId: song!.id }));
+    return createSong(data).then((response) => response.status === 200);
   };
 
-  if (!song) {
-    return <></>;
-  }
-
   return (
-    <SafeAreaView className="bg-background-light dark:bg-background-dark">
-      <CreateSongForm onSubmit={onSubmit} defaultValues={songWithLyricsToSongFormInput(song)} />
-    </SafeAreaView>
+    <Screen>
+      {!song ? (
+        <LoadingSpinner />
+      ) : (
+        <ScrollView className="flex-1" contentContainerClassName={CONTAINER.wide + " pt-6 pb-16 animate-fade-in"}>
+          <CreateSongForm
+            onSubmit={onSubmit}
+            defaultValues={songWithLyricsToSongFormInput(song)}
+            submitLabel="Save changes"
+          />
+        </ScrollView>
+      )}
+    </Screen>
   );
 }
