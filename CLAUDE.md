@@ -36,9 +36,11 @@ Imports are relative; there is no path alias.
 | `/authors/[authorName]` | `app/authors/[authorName]/index.tsx` | An author's songs, grouped by book |
 | `/create-song` | `app/create-song.tsx` | Propose a song (coming soon; can't submit) |
 | `/settings` | `app/settings.tsx` | Theme, text size, feedback form |
+| anything else | `app/+not-found.tsx` | Page not found |
 
 - `/create-song` and the edit page aren't linked from the UI; they are reached by URL.
 - `app/_layout.tsx` holds the Stack, header buttons, navigation theme and preference restore. `app/+html.tsx` is the web HTML shell.
+- Opening a page directly puts `/` underneath it with a copy of that page's params. `app/index.tsx` clears them so the back arrow returns to a clean `/`; keep that if you edit it.
 - Pages with dynamic titles call `navigation.setOptions({ title })`.
 
 ### Data and API

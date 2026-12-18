@@ -87,6 +87,7 @@ export default function Layout() {
           <Stack.Screen name="[songbookId]/[songNumber]/index" options={{ title: "" }} />
           <Stack.Screen name="settings" options={{ title: "Settings" }} />
           <Stack.Screen name="authors/[authorName]/index" options={{ title: "" }} />
+          <Stack.Screen name="+not-found" options={{ title: "Hymns and Spiritual Songs" }} />
         </Stack>
       </SafeAreaProvider>
     </ThemeProvider>
