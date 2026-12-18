@@ -18,7 +18,8 @@ export const FeedbackForm = () => {
   const {
     control,
     handleSubmit,
-    reset,
+    getValues,
+    resetField,
     formState: { errors },
   } = useForm<Feedback>({
     defaultValues: { title: "", from: "", message: "" },
@@ -31,7 +32,10 @@ export const FeedbackForm = () => {
       .then((response) => {
         if (response.ok) {
           setStatus("success");
-          reset();
+          // Clear what was sent, but keep any field the user went on editing in the meantime.
+          (Object.keys(data) as (keyof Feedback)[]).forEach((name) => {
+            if (getValues(name) === data[name]) resetField(name);
+          });
         } else {
           setStatus("error");
         }
@@ -49,7 +53,6 @@ export const FeedbackForm = () => {
         name="from"
         control={control}
         rules={{ required: "Please enter your name" }}
-        disabled={isSubmitting}
         render={({ field: { onChange, onBlur, value } }) => (
           <TextInputGroup
             label="Name"
@@ -65,7 +68,6 @@ export const FeedbackForm = () => {
         name="title"
         control={control}
         rules={{ required: "Please add a title" }}
-        disabled={isSubmitting}
         render={({ field: { onChange, onBlur, value } }) => (
           <TextInputGroup
             label="Title"
@@ -80,7 +82,6 @@ export const FeedbackForm = () => {
         name="message"
         control={control}
         rules={{ required: "Please write a message" }}
-        disabled={isSubmitting}
         render={({ field: { onChange, onBlur, value } }) => (
           <TextInputGroup
             label="Message"
