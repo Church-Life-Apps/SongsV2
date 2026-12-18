@@ -51,47 +51,31 @@ export function convertSongToLyricBlocks(song: SongWithLyrics, skipDuplicates: b
 }
 
 /**
- * Converts a SongWithLyrics object to a LyricField List in Presentation order
+ * Converts a SongWithLyrics object to a LyricField List in Presentation order.
+ *
+ * The form numbers sections of each type by their position, so within a type they are listed in
+ * ascending verse number. Otherwise saving a song sung as "v2 v1" would swap its verses.
  */
 export function convertSongToLyricFields(song: SongWithLyrics): LyricField[] {
-  // Get presentation order of lyrics for the song.
-  const presentationOrder = getPresentationOrder(song.presentationOrder, true);
-  const lyrics = song.lyrics;
+  const lyricsMap = new Map<string, Lyric>(song.lyrics.map((lyric) => [getVerseShorthand(lyric), lyric]));
 
-  // Create a map of presentation order string to LyricField using just the lyrics of the song object
-  // ie: "v1" -> {<lyric field object>}
-  const lyricsMap = new Map<string, LyricField>();
-
-  for (let i = 0; i < lyrics.length; i++) {
-    const lyric = lyrics[i];
-    const verseShorthand = getVerseShorthand(lyric);
-    const lyricBlock: LyricField = {
-      text: lyric.lyrics,
-      lyricType: lyric.lyricType,
-    };
-    lyricsMap.set(verseShorthand, lyricBlock);
-  }
-
-  // Create an ordered array of LyricField objects in Presentation order.
-  const lyricFields: LyricField[] = [];
-  for (let i = 0; i < presentationOrder.length; i++) {
-    const block = lyricsMap.get(presentationOrder[i]);
-    if (block != null) {
-      lyricFields.push(block);
+  const ordered: Lyric[] = [];
+  for (const shorthand of getPresentationOrder(song.presentationOrder, true)) {
+    const lyric = lyricsMap.get(shorthand);
+    if (lyric) {
+      ordered.push(lyric);
+      lyricsMap.delete(shorthand);
     }
   }
+  // Presentation order may not mention every section, so add the unused ones to the back.
+  ordered.push(...lyricsMap.values());
 
-  // In case presentation order does not contain all the verses available to the song,
-  // for added robustness, add all unused lyrics to the back of the lyric block list.
-  for (let i = 0; i < presentationOrder.length; i++) {
-    lyricsMap.delete(presentationOrder[i]);
-  }
-  for (const leftoverLyric of lyricsMap.values()) {
-    lyricFields.push(leftoverLyric);
-  }
-
-  // Return the final set of lyric blocks.
-  return lyricFields;
+  const remaining = [...ordered].sort((a, b) => a.verseNumber - b.verseNumber);
+  return ordered.map(({ lyricType }) => {
+    const index = remaining.findIndex((lyric) => lyric.lyricType === lyricType);
+    const [lyric] = remaining.splice(index, 1);
+    return { text: lyric.lyrics, lyricType };
+  });
 }
 
 /**

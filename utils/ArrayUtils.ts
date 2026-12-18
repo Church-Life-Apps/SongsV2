@@ -5,7 +5,7 @@
  * @param indexB The index of the other item
  * @returns A new array with the items at indexA and indexB swapped
  */
-export function swapArrayElements(arr: any[], indexA: number, indexB: number) {
+export function swapArrayElements<T>(arr: T[], indexA: number, indexB: number): T[] {
   const newArray = [...arr];
   const a = newArray[indexA];
   const b = newArray[indexB];

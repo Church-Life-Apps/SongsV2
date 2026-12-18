@@ -9,7 +9,7 @@ export const songWithLyricsToSongFormInput = (song: SongWithLyrics): ICreateSong
     number: song.number.toString(),
     title: song.title,
     songwriter: song.author,
-    composer: "",
+    composer: song.music ?? "",
     presentationOrder: song.presentationOrder,
     imageUrl: song.imageUrl,
     lyrics: convertSongToLyricFields(song),

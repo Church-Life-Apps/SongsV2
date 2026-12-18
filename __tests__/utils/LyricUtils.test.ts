@@ -84,10 +84,8 @@ test("Test Convert Song to Lyric Blocks", () => {
   assertJsonEquality(convertSongToLyricBlocks(TEST_SONG_WITH_LYRIC, true), [v1lb, c1lb, v2lb, v3lb]);
 
   const alternativeSong: SongWithLyrics = {
-    song: {
-      ...TEST_SONG,
-      presentationOrder: "   c1,.. v1,   v5 p1    v3 v3.. v3  ", // wonky on purpose to test for robustness.
-    },
+    ...TEST_SONG,
+    presentationOrder: "   c1,.. v1,   v5 p1    v3 v3.. v3  ", // wonky on purpose to test for robustness.
     lyrics: lyrics,
   };
 
@@ -149,6 +147,6 @@ test("Test ExpandChordMap Function", () => {
   expect(expandChordMap(linesWithChords[1])).toBe("Bb  Cm                  Gm");
 });
 
-function assertJsonEquality(one: any, two: any) {
+function assertJsonEquality(one: unknown, two: unknown) {
   expect(JSON.stringify(one, replacer)).toBe(JSON.stringify(two, replacer));
 }

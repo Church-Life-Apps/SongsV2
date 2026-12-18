@@ -1,68 +1,92 @@
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
-import React, { useState, useEffect } from "react";
-import { ActivityIndicator, StatusBar, View, Text } from "react-native";
+import React, { useState, useEffect, useMemo } from "react";
+import { SectionList, Text, View } from "react-native";
+import { cssInterop } from "nativewind";
 import { Song } from "../../../models/SongsApiModels";
-import { fetchSongsByAuthor } from "../../../services/SongsApi";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { SECONDARY_COLOR } from "../../../utils/Constants";
-import SongList from "../../../components/SongList";
+import { fetchSongbooks, fetchSongsByAuthor } from "../../../services/SongsApi";
+import Screen, { CONTAINER, SectionLabel } from "../../../components/Screen";
+import LoadingSpinner from "../../../components/LoadingSpinner";
+import { SongItem } from "../../../components/SongItem";
+import { EmptyState, ItemDivider } from "../../../components/SongList";
+
+// NativeWind maps contentContainerClassName for FlatList/ScrollView, but not SectionList.
+cssInterop(SectionList, { className: "style", contentContainerClassName: "contentContainerStyle" });
 
 export default function Page() {
   const { authorName }: { authorName: string } = useLocalSearchParams();
   const [songs, setSongs] = useState<Song[]>([]);
-  const [songsByBookId, setSongsByBookId] = useState<Record<string, Song[]>>({});
+  const [bookNames, setBookNames] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const navigation = useNavigation();
   const router = useRouter();
 
   useEffect(() => {
-    const fetchSongs = async () => {
-      const data = await fetchSongsByAuthor(authorName);
-      setSongs(data);
-      setIsLoading(false);
-    };
     setIsLoading(true);
-    fetchSongs();
-
-    navigation.setOptions({ title: `Songs by ${authorName}` });
+    fetchSongsByAuthor(authorName)
+      .then(setSongs)
+      .catch(() => setSongs([]))
+      .finally(() => setIsLoading(false));
+    navigation.setOptions({ title: authorName });
   }, [authorName]);
 
   useEffect(() => {
-    const groupedSongs: Record<string, Song[]> = {};
+    fetchSongbooks()
+      .then((books) => setBookNames(Object.fromEntries(books.map((b) => [b.id, b.fullName]))))
+      .catch(() => {});
+  }, []);
+
+  const sections = useMemo(() => {
+    const grouped: Record<string, Song[]> = {};
     songs.forEach((song) => {
-      if (!groupedSongs[song.songbookId]) {
-        groupedSongs[song.songbookId] = [];
-      }
-      groupedSongs[song.songbookId].push(song);
+      (grouped[song.songbookId] ??= []).push(song);
     });
-    setSongsByBookId(groupedSongs);
-  }, [songs]);
+    return Object.entries(grouped).map(([bookId, data]) => ({
+      title: bookNames[bookId] ?? bookId.toUpperCase(),
+      data: [...data].sort((a, b) => a.number - b.number),
+    }));
+  }, [songs, bookNames]);
 
   const navigateToSong = (song: Song) => {
     router.push({
       pathname: "/[songbookId]/[songNumber]",
-      params: {
-        songbookId: song.songbookId,
-        songNumber: song.number,
-      },
+      params: { songbookId: song.songbookId, songNumber: song.number },
     });
   };
 
-  return (
-    <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark items-center justify-start my-4">
-      <StatusBar></StatusBar>
-      <Text className="text-xl font-semibold text-typography-light dark:text-typography-dark">
-        Songs By "{authorName}"
+  const header = (
+    <View className="mb-6">
+      <Text className="text-xs font-semibold uppercase tracking-wider text-muted-light dark:text-muted-dark">
+        Songs by
       </Text>
-      <Text className="text-sm text-slate-500 dark:text-slate-300">{songs.length} songs found</Text>
+      <Text className="mt-1 text-2xl font-semibold text-typography-light dark:text-typography-dark">{authorName}</Text>
+      <Text className="mt-1 text-sm text-muted-light dark:text-muted-dark">
+        {songs.length} {songs.length === 1 ? "song" : "songs"}
+      </Text>
+    </View>
+  );
 
+  return (
+    <Screen>
       {isLoading ? (
-        <View className="w-full">
-          <ActivityIndicator size="large" color={SECONDARY_COLOR} />
-        </View>
+        <LoadingSpinner />
       ) : (
-        <SongList songs={songs} onPress={navigateToSong} />
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id ?? `${item.songbookId}-${item.number}`}
+          renderItem={({ item }) => <SongItem song={item} onPress={() => navigateToSong(item)} />}
+          renderSectionHeader={({ section }) => (
+            <View className="pt-4 pb-1 bg-background-light dark:bg-background-dark">
+              <SectionLabel className="mb-0">{section.title}</SectionLabel>
+            </View>
+          )}
+          ItemSeparatorComponent={ItemDivider}
+          ListHeaderComponent={header}
+          ListEmptyComponent={<EmptyState text="No songs found for this author." />}
+          stickySectionHeadersEnabled
+          className="w-full animate-fade-in"
+          contentContainerClassName={CONTAINER.list + " pt-6 pb-10"}
+        />
       )}
-    </SafeAreaView>
+    </Screen>
   );
 }

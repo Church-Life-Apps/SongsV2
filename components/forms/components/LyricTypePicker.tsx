@@ -1,35 +1,30 @@
 import React from "react";
-import { Text, View } from "react-native";
-import { Picker } from "@react-native-picker/picker";
 import { LyricType } from "../../../models/SongsApiModels";
+import SelectField from "./SelectField";
 
 interface LyricTypePickerProps {
   value?: LyricType;
   onValueChange?: (type: LyricType) => void;
+  label?: string;
+  className?: string;
 }
 
-const LyricTypePicker = ({ value, onValueChange = () => {} }: LyricTypePickerProps) => {
-  const friendlyVerseName = {
-    [LyricType.LYRIC_TYPE_VERSE]: "Verse",
-    [LyricType.LYRIC_TYPE_CHORUS]: "Chorus",
-    [LyricType.LYRIC_TYPE_PRECHORUS]: "Pre-Chorus",
-    [LyricType.LYRIC_TYPE_BRIDGE]: "Bridge",
-  };
-
-  return (
-    <View className="grow mx-2 mb-2">
-      <Text className="text-sm font-semibold mb-1 text-typography-light dark:text-typography-dark">Lyric Type</Text>
-      <Picker
-        className="text-lg border border-slate-600 bg-slate-50 rounded-lg py-1 px-2"
-        selectedValue={value}
-        onValueChange={(itemValue) => onValueChange(LyricType[itemValue as keyof typeof LyricType])}
-      >
-        {Object.entries(LyricType).map(([_, lyricType]) => {
-          return <Picker.Item label={friendlyVerseName[lyricType]} value={lyricType} key={lyricType} />;
-        })}
-      </Picker>
-    </View>
-  );
+export const friendlyVerseName: Record<LyricType, string> = {
+  [LyricType.LYRIC_TYPE_VERSE]: "Verse",
+  [LyricType.LYRIC_TYPE_CHORUS]: "Chorus",
+  [LyricType.LYRIC_TYPE_PRECHORUS]: "Pre-Chorus",
+  [LyricType.LYRIC_TYPE_BRIDGE]: "Bridge",
 };
+
+const options = Object.values(LyricType).map((type) => ({ label: friendlyVerseName[type], value: type }));
+
+const LyricTypePicker = ({
+  value = LyricType.LYRIC_TYPE_VERSE,
+  onValueChange = () => {},
+  label,
+  className,
+}: LyricTypePickerProps) => (
+  <SelectField label={label} value={value} options={options} onChange={onValueChange} className={className} />
+);
 
 export default LyricTypePicker;

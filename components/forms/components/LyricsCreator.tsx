@@ -1,65 +1,71 @@
-import React from "react";
-import { View } from "react-native";
+import React, { useRef } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import VerseCreator, { LyricField } from "./VerseCreator";
-import Button from "../../Button";
 import { LyricType } from "../../../models/SongsApiModels";
 import { swapArrayElements } from "../../../utils/ArrayUtils";
+import { useThemeColors } from "../../../hooks/useThemeColors";
 
 interface LyricsCreatorProps {
   value: LyricField[];
   onChange: (e: LyricField[]) => void;
 }
 
-// TODO: Add animation for swapping lyrics
+let nextKey = 0;
+const newKey = () => `lyric-${nextKey++}`;
+
 const LyricsCreator = ({ value, onChange }: LyricsCreatorProps) => {
+  const { muted } = useThemeColors();
+  // Stable React keys kept parallel to `value`, so reordering doesn't remount (and blur) the text inputs.
+  const keys = useRef<string[]>([]);
+  while (keys.current.length < value.length) keys.current.push(newKey());
+  if (keys.current.length > value.length) keys.current.length = value.length;
+
+  const update = (index: number, patch: Partial<LyricField>) =>
+    onChange(value.map((field, i) => (i === index ? { ...field, ...patch } : field)));
+
   function addLyricField(): void {
+    keys.current.push(newKey());
     onChange([...value, { text: "", lyricType: LyricType.LYRIC_TYPE_VERSE }]);
   }
 
   function removeLyricField(index: number): void {
-    const newFields = [...value];
-    newFields.splice(index, 1);
-    onChange(newFields);
+    keys.current.splice(index, 1);
+    onChange(value.filter((_, i) => i !== index));
   }
 
-  function lyricFieldUp(index: number) {
-    if (index === 0) return;
-    const newFields = swapArrayElements(value, index, index - 1);
-    onChange(newFields);
+  function move(index: number, offset: -1 | 1) {
+    const target = index + offset;
+    if (target < 0 || target >= value.length) return;
+    keys.current = swapArrayElements(keys.current, index, target);
+    onChange(swapArrayElements(value, index, target));
   }
 
-  function lyricFieldDown(index: number) {
-    if (index === value.length - 1) {
-      return;
-    }
-    const newFields = swapArrayElements(value, index, index + 1);
-    onChange(newFields);
-  }
   return (
-    <>
+    <View className="gap-3">
       {value.map((field, index) => (
         <VerseCreator
+          key={keys.current[index]}
           field={field}
-          key={index}
-          onChangeText={(text) => {
-            field.text = text;
-            onChange([...value]);
-          }}
-          onChangeType={(type) => {
-            field.lyricType = type;
-            onChange([...value]);
-          }}
+          position={index + 1}
+          isFirst={index === 0}
+          isLast={index === value.length - 1}
+          onChangeText={(text) => update(index, { text })}
+          onChangeType={(lyricType) => update(index, { lyricType })}
           onDelete={() => removeLyricField(index)}
-          onUp={() => lyricFieldUp(index)}
-          onDown={() => lyricFieldDown(index)}
+          onUp={() => move(index, -1)}
+          onDown={() => move(index, 1)}
         />
       ))}
-      <View className="flex flex-row-reverse mt-3">
-        <View className="grow mx-2">
-          <Button onPress={addLyricField} variant="outlineBlue" title="+ Lyric" />
-        </View>
-      </View>
-    </>
+      <Pressable
+        onPress={addLyricField}
+        accessibilityRole="button"
+        className="flex-row items-center justify-center gap-2 h-11 rounded-xl border border-dashed border-stone-300 dark:border-stone-600 transition-colors duration-150 hover:bg-stone-100 active:bg-stone-200 dark:hover:bg-stone-800 dark:active:bg-stone-700"
+      >
+        <Feather name="plus" size={16} color={muted} />
+        <Text className="text-sm font-semibold text-muted-light dark:text-muted-dark">Add section</Text>
+      </Pressable>
+    </View>
   );
 };
 

@@ -30,14 +30,6 @@ export async function proposeSong(song: PendingSong) {
   });
 }
 
-export async function createSong(song: PendingSong) {
-  return await fetch(`${baseUrl}/songbooks/${song.songbookId}/songs/${song.number}`, {
-    method: "PUT",
-    body: JSON.stringify(song),
-    headers: { "Content-Type": "application/json", "x-api-key": `${process.env.EXPO_PUBLIC_API_KEY}` },
-  });
-}
-
 export async function searchSongs(searchText: string, songbookId: string | undefined) {
   return await fetch(`${baseUrl}/search`, {
     method: "POST",

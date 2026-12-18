@@ -4,4 +4,5 @@ const { withNativeWind } = require("nativewind/metro");
 
 const config = getDefaultConfig(__dirname, { isCSSEnabled: true });
 
-module.exports = withNativeWind(config, { input: "./styles/tailwind-styles.css" });
+// inlineRem: false keeps rem sizes dynamic on native, so the text size setting works there too.
+module.exports = withNativeWind(config, { input: "./styles/tailwind-styles.css", inlineRem: false });

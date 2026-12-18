@@ -1,5 +1,5 @@
 // Use to stringify Maps for testing.
-export function replacer(_key: any, value: any[]) {
+export function replacer(_key: string, value: unknown) {
   if (value instanceof Map) {
     return {
       dataType: "Map",
