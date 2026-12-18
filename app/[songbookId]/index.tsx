@@ -8,9 +8,15 @@ import { fetchSongs, fetchSongbookMetadata, searchSongs } from "../../services/S
 import { SearchBar } from "../../components/SearchBar";
 import Screen, { CONTAINER } from "../../components/Screen";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import { isNotFoundPrerender } from "../../utils/RouteUtils";
+import NotFoundPage from "../+not-found";
 
 export default function Page() {
-  const { songbookId }: { songbookId: string } = useLocalSearchParams();
+  const params: { songbookId: string } = useLocalSearchParams();
+  return isNotFoundPrerender(params) ? <NotFoundPage /> : <SongbookPage songbookId={params.songbookId} />;
+}
+
+function SongbookPage({ songbookId }: { songbookId: string }) {
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSearching, setIsSearching] = useState<boolean>(false);

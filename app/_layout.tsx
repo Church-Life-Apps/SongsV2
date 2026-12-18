@@ -1,5 +1,7 @@
 import { router, Stack, usePathname } from "expo-router";
 import Head from "expo-router/head";
+import { useFonts } from "expo-font";
+import { Feather } from "@expo/vector-icons";
 import React, { useEffect } from "react";
 import { StatusBar } from "react-native";
 import { useColorScheme } from "nativewind";
@@ -10,6 +12,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native
 import "../styles/tailwind-styles.css";
 import HeaderIconButton from "../components/HeaderIconButton";
 import { useThemeColors } from "../hooks/useThemeColors";
+import { isNotFoundPrerender } from "../utils/RouteUtils";
 import { applyFontSize, loadColorScheme, loadFontSize } from "../utils/Preferences";
 
 export const unstable_settings = {
@@ -18,6 +21,8 @@ export const unstable_settings = {
 };
 
 export default function Layout() {
+  // Loads the icon font up front, so prerendered pages include their icons and match what the browser renders.
+  useFonts(Feather.font);
   const { setColorScheme } = useColorScheme();
   const pathName = usePathname();
   const colors = useThemeColors();
@@ -83,7 +88,12 @@ export default function Layout() {
           }}
         >
           <Stack.Screen name="index" options={{ title: "Hymns and Spiritual Songs" }} />
-          <Stack.Screen name="[songbookId]/index" options={{ title: "" }} />
+          <Stack.Screen
+            name="[songbookId]/index"
+            options={({ route }: { route: { params?: object } }) => ({
+              title: isNotFoundPrerender(route.params) ? "Hymns and Spiritual Songs" : "",
+            })}
+          />
           <Stack.Screen name="[songbookId]/[songNumber]/index" options={{ title: "" }} />
           <Stack.Screen name="settings" options={{ title: "Settings" }} />
           <Stack.Screen name="authors/[authorName]/index" options={{ title: "" }} />

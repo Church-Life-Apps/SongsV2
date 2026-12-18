@@ -76,6 +76,7 @@ Imports are relative; there is no path alias.
 - Web is built with static output, so `window`, `document` and `localStorage` don't exist during prerender. Only use them in effects or event handlers.
 - Theme and text size go through `utils/Preferences.ts`, which uses AsyncStorage. On web that is `localStorage`, and `app/+html.tsx` reads the same keys (`colorScheme`, `fontSize`) before first paint, so keep them in sync.
 - Text size changes NativeWind's `rem` base. `inlineRem: false` in `metro.config.cjs` is what makes that work on native; don't remove it. Use rem-based classes, not fixed pixel sizes, for text.
+- Exported HTML must match the browser's first render, or React logs hydration error #418 (only visible in an exported build, not the dev server; `npx expo export --platform web --dev` gives the full message). `app/_layout.tsx` loads the icon font for this reason, and `utils/RouteUtils.ts` handles the not-found page.
 - Sheet music download only works on web.
 - Guard new browser-only code with `Platform.OS === "web"`.
 
