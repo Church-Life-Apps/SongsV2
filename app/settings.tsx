@@ -5,6 +5,8 @@ import FontSizeAdjustor from "../components/FontSizeAdjustor";
 import { FeedbackForm } from "../components/forms/FeedbackForm";
 import SegmentedControl from "../components/SegmentedControl";
 import Screen, { CONTAINER, SectionLabel } from "../components/Screen";
+import { useThemeColors } from "../hooks/useThemeColors";
+import { saveColorScheme } from "../utils/Preferences";
 
 const Card = ({ children }: { children: React.ReactNode }) => (
   <View className="rounded-xl border border-line-light dark:border-line-dark bg-surface-light dark:bg-surface-dark">
@@ -31,11 +33,12 @@ const SettingRow = ({
 );
 
 export default function Page() {
-  const { colorScheme, setColorScheme } = useColorScheme();
+  const { setColorScheme } = useColorScheme();
+  const { isDark } = useThemeColors();
 
   const changeColorScheme = (scheme: "light" | "dark") => {
     setColorScheme(scheme);
-    window.localStorage.setItem("colorScheme", scheme);
+    saveColorScheme(scheme);
   };
 
   return (
@@ -49,7 +52,7 @@ export default function Page() {
                 { label: "Light", value: "light" },
                 { label: "Dark", value: "dark" },
               ]}
-              value={colorScheme === "dark" ? "dark" : "light"}
+              value={isDark ? "dark" : "light"}
               onChange={changeColorScheme}
               accessibilityLabel="Theme"
             />

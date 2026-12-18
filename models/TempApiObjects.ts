@@ -62,7 +62,7 @@ export const TEST_CHORUS_C1: Lyric = {
 
 // hard coded Data object for Songs with Lyrics
 export const TEST_SONG_WITH_LYRIC: SongWithLyrics = {
-  song: TEST_SONG,
+  ...TEST_SONG,
   lyrics: [TEST_LYRIC_V1, TEST_LYRIC_V2, TEST_LYRIC_V3, TEST_CHORUS_C1],
 };
 

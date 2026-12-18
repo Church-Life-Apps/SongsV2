@@ -4,12 +4,14 @@ import { Feather } from "@expo/vector-icons";
 import { Songbook } from "../models/SongsApiModels";
 import { useThemeColors } from "../hooks/useThemeColors";
 
+/* eslint-disable @typescript-eslint/no-require-imports -- Metro bundles static images through require() */
 const images = {
   SHL: require("../assets/images/book_covers/SHL.jpg"),
   SFOG: require("../assets/images/book_covers/SFOG.png"),
   GENERIC: require("../assets/images/book_covers/generic.jpg"),
   // Add more book cover images here
 };
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 type ImageKeys = keyof typeof images; // "SHL" | "SFOG" | "GENERIC"
 

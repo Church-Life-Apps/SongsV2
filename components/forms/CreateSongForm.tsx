@@ -13,8 +13,8 @@ import { SectionLabel } from "../Screen";
 import { songFormInputToPendingSong, songFormInputToSongWithLyrics } from "../../utils/SongFormUtils";
 
 interface CreateSongFormProps {
-  /** Resolve to true on success; the form shows an inline status either way. */
-  onSubmit: (data: PendingSong) => Promise<boolean>;
+  /** Resolve to true on success; the form shows an inline status either way. Omit to disable submitting. */
+  onSubmit?: (data: PendingSong) => Promise<boolean>;
   defaultValues?: ICreateSongFormInput;
   submitLabel?: string;
 }
@@ -72,6 +72,7 @@ export const CreateSongForm = ({ onSubmit, defaultValues, submitLabel = "Submit 
   }, [watch]);
 
   const submit = handleSubmit((data) => {
+    if (!onSubmit) return;
     setStatus("idle");
     setIsSubmitting(true);
     onSubmit(songFormInputToPendingSong(data))
@@ -216,13 +217,16 @@ export const CreateSongForm = ({ onSubmit, defaultValues, submitLabel = "Submit 
           )}
           {status === "error" && (
             <Text className="text-sm font-medium text-red-600 dark:text-red-400 animate-fade-in">
-              Couldn't save the song. Please try again.
+              Couldn&apos;t save the song. Please try again.
             </Text>
           )}
           {Object.keys(errors).length > 0 && status === "idle" && (
             <Text className="text-sm text-red-600 dark:text-red-400">Please fix the highlighted fields.</Text>
           )}
-          <Button variant="primary" title={submitLabel} loading={isSubmitting} onPress={submit} />
+          {!onSubmit && (
+            <Text className="text-sm font-medium text-accent-light dark:text-accent-dark">Coming soon!</Text>
+          )}
+          <Button variant="primary" title={submitLabel} loading={isSubmitting} disabled={!onSubmit} onPress={submit} />
         </View>
       </View>
 

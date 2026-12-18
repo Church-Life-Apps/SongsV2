@@ -10,7 +10,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native
 import "../styles/tailwind-styles.css";
 import HeaderIconButton from "../components/HeaderIconButton";
 import { useThemeColors } from "../hooks/useThemeColors";
-import { DEFAULT_FONT_SIZE } from "../utils/Constants";
+import { applyFontSize, loadColorScheme, loadFontSize } from "../utils/Preferences";
 
 export const unstable_settings = {
   // Ensure that reloading on a subroute keeps a back button present.
@@ -36,13 +36,8 @@ export default function Layout() {
 
   // Restore persisted preferences once (app/+html.tsx applies them pre-paint on web to avoid a flash).
   useEffect(() => {
-    if (typeof window === "undefined" || !window.localStorage) return;
-    const preferredColorScheme = window.localStorage.getItem("colorScheme") as "light" | "dark" | null;
-    // Light is the default; dark mode is opt-in from Settings.
-    setColorScheme(preferredColorScheme === "dark" ? "dark" : "light");
-    const fontSize = window.localStorage.getItem("fontSize") ?? DEFAULT_FONT_SIZE;
-    window.localStorage.setItem("fontSize", fontSize);
-    document.documentElement.style.setProperty("font-size", fontSize);
+    loadColorScheme().then(setColorScheme);
+    loadFontSize().then(applyFontSize);
   }, []);
 
   return (
